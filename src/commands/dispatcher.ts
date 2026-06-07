@@ -55,7 +55,9 @@ function buildContext(
     isGroup: msg.isGroup,
     isAdmin: false,
     isBotAdmin: false,
-    isOwner: msg.sender === env.OWNER_NUMBER + '@s.whatsapp.net',
+    isOwner:
+      msg.sender === env.OWNER_NUMBER + '@s.whatsapp.net' ||
+      (env.OWNER_LID !== undefined && msg.sender === env.OWNER_LID),
     reply: (text: string) => reply(sock, msg, text),
   }
 }

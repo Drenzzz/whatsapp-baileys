@@ -8,6 +8,7 @@ const envSchema = z.object({
   BOT_NAME: z.string().min(1, 'BOT_NAME is required'),
   BOT_PREFIX: z.string().min(1, 'BOT_PREFIX is required'),
   OWNER_NUMBER: z.string().min(1, 'OWNER_NUMBER is required'),
+  OWNER_LID: z.string().optional(),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   HTTP_PORT: z.coerce.number().int().positive().default(3000),
   HTTP_HOST: z.string().default('127.0.0.1'),
