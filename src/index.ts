@@ -5,9 +5,11 @@ import { createSocket, registerMessageEvents } from './wa/index.js'
 async function main() {
   logger.info({ nodeEnv: env.NODE_ENV, botName: env.BOT_NAME }, 'Bot starting')
 
-  const { sock, stop } = await createSocket()
+  const { start, stop } = await createSocket({
+    onSocket: (sock) => registerMessageEvents(sock),
+  })
 
-  registerMessageEvents(sock)
+  await start()
 
   logger.info('Bot initialized, waiting for WhatsApp connection')
 
