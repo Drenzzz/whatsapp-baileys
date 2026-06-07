@@ -4,6 +4,7 @@ import { env, printEnvReport } from './config/env.js'
 import { createChildLogger } from './utils/logger.js'
 import { createSocket, registerMessageEvents } from './wa/index.js'
 import { registerAllCommands } from './commands/index.js'
+import { runMigrate } from './db/client.js'
 
 const logger = createChildLogger('app:main')
 
@@ -32,6 +33,10 @@ function cleanupTempDir(): void {
 async function main() {
   printEnvReport()
   logger.info({ nodeEnv: env.NODE_ENV, botName: env.BOT_NAME }, 'Bot starting')
+
+  logger.info('Running database migrations...')
+  runMigrate()
+  logger.info('Database migrations complete')
 
   registerAllCommands()
   logger.info('Commands registered')
