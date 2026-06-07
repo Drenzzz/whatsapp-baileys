@@ -1,6 +1,6 @@
 import type { CommandContext } from './types.js'
 import { createChildLogger } from '../utils/logger.js'
-import { BotError, ErrorCode, getSafeErrorMessage } from '../utils/errors.js'
+import { BotError, type ErrorCode, getSafeErrorMessage } from '../utils/errors.js'
 
 const logger = createChildLogger('cmd:error')
 

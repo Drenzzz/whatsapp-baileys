@@ -8,7 +8,7 @@ import { createChildLogger, generateRunId } from '../utils/logger.js'
 
 const logger = createChildLogger('cmd:dispatch')
 import { env } from '../config/env.js'
-import { runMiddleware, banCheckMiddleware } from '../middlewares/index.js'
+import { runMiddleware, banCheckMiddleware, disabledCommandMiddleware } from '../middlewares/index.js'
 import { permissionMiddleware } from '../middlewares/permission.middleware.js'
 import { cooldownMiddleware } from '../middlewares/cooldown.middleware.js'
 import { rateLimitMiddleware } from '../middlewares/ratelimit.middleware.js'
@@ -27,7 +27,7 @@ export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<
 
   const ctx = await buildContext(sock, msg, parsed, cmd.name)
 
-  const middlewares = [banCheckMiddleware, permissionMiddleware(cmd), cooldownMiddleware(cmd), rateLimitMiddleware(cmd)]
+  const middlewares = [banCheckMiddleware, disabledCommandMiddleware, permissionMiddleware(cmd), cooldownMiddleware(cmd), rateLimitMiddleware(cmd)]
 
   const ok = await runMiddleware(ctx, middlewares)
   if (!ok) return
