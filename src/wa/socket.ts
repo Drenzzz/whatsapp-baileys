@@ -53,7 +53,8 @@ export async function createSocket(): Promise<SocketResult> {
     }
 
     if (connection === 'close') {
-      const statusCode = (lastDisconnect?.error as { output?: { statusCode?: number } })?.output?.statusCode
+      const statusCode = (lastDisconnect?.error as { output?: { statusCode?: number } })?.output
+        ?.statusCode
       const shouldReconnect = statusCode !== DisconnectReason.loggedOut
 
       logger.warn({ statusCode, shouldReconnect }, 'Connection closed')

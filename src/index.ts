@@ -1,1 +1,28 @@
-console.log('Bot starting...')
+import { env } from './config/env.js'
+import { logger } from './utils/logger.js'
+import { createSocket, registerMessageEvents } from './wa/index.js'
+
+async function main() {
+  logger.info({ nodeEnv: env.NODE_ENV, botName: env.BOT_NAME }, 'Bot starting')
+
+  const { sock, stop } = await createSocket()
+
+  registerMessageEvents(sock)
+
+  logger.info('Bot initialized, waiting for WhatsApp connection')
+
+  const shutdown = async () => {
+    logger.info('Shutdown signal received, cleaning up')
+    stop()
+    logger.info('Bot stopped')
+    process.exit(0)
+  }
+
+  process.on('SIGINT', shutdown)
+  process.on('SIGTERM', shutdown)
+}
+
+main().catch((err) => {
+  logger.fatal({ err }, 'Fatal error during startup')
+  process.exit(1)
+})

@@ -11,7 +11,8 @@ export function normalizeMessage(msg: proto.IWebMessageInfo): NormalizedMessage 
   const contextInfo = msg.message?.extendedTextMessage?.contextInfo
   const quotedMessage = contextInfo?.quotedMessage
   const isQuoted = !!quotedMessage
-  const quotedText = quotedMessage?.conversation || quotedMessage?.extendedTextMessage?.text || undefined
+  const quotedText =
+    quotedMessage?.conversation || quotedMessage?.extendedTextMessage?.text || undefined
 
   const { text, hasMedia, mediaType, mediaMimetype } = extractContent(msg.message)
 
@@ -50,19 +51,44 @@ function extractContent(message: proto.IMessage | null | undefined): {
   const text = conversation || extendedText || ''
 
   if (message.imageMessage) {
-    return { text, hasMedia: true, mediaType: 'image', mediaMimetype: message.imageMessage.mimetype || undefined }
+    return {
+      text,
+      hasMedia: true,
+      mediaType: 'image',
+      mediaMimetype: message.imageMessage.mimetype || undefined,
+    }
   }
   if (message.videoMessage) {
-    return { text, hasMedia: true, mediaType: 'video', mediaMimetype: message.videoMessage.mimetype || undefined }
+    return {
+      text,
+      hasMedia: true,
+      mediaType: 'video',
+      mediaMimetype: message.videoMessage.mimetype || undefined,
+    }
   }
   if (message.audioMessage) {
-    return { text, hasMedia: true, mediaType: 'audio', mediaMimetype: message.audioMessage.mimetype || undefined }
+    return {
+      text,
+      hasMedia: true,
+      mediaType: 'audio',
+      mediaMimetype: message.audioMessage.mimetype || undefined,
+    }
   }
   if (message.documentMessage) {
-    return { text, hasMedia: true, mediaType: 'document', mediaMimetype: message.documentMessage.mimetype || undefined }
+    return {
+      text,
+      hasMedia: true,
+      mediaType: 'document',
+      mediaMimetype: message.documentMessage.mimetype || undefined,
+    }
   }
   if (message.stickerMessage) {
-    return { text, hasMedia: true, mediaType: 'sticker', mediaMimetype: message.stickerMessage.mimetype || undefined }
+    return {
+      text,
+      hasMedia: true,
+      mediaType: 'sticker',
+      mediaMimetype: message.stickerMessage.mimetype || undefined,
+    }
   }
 
   return { text, hasMedia: false }

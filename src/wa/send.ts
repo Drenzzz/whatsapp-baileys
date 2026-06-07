@@ -11,11 +11,21 @@ export async function sendTo(sock: WASocket, jid: string, text: string): Promise
   await sock.sendMessage(jid, { text })
 }
 
-export async function sendImage(sock: WASocket, jid: string, buffer: Buffer, caption?: string): Promise<void> {
+export async function sendImage(
+  sock: WASocket,
+  jid: string,
+  buffer: Buffer,
+  caption?: string,
+): Promise<void> {
   await sock.sendMessage(jid, { image: buffer, caption })
 }
 
-export async function sendVideo(sock: WASocket, jid: string, buffer: Buffer, caption?: string): Promise<void> {
+export async function sendVideo(
+  sock: WASocket,
+  jid: string,
+  buffer: Buffer,
+  caption?: string,
+): Promise<void> {
   await sock.sendMessage(jid, { video: buffer, caption })
 }
 
@@ -50,7 +60,15 @@ export async function downloadMedia(msg: proto.IWebMessageInfo): Promise<Buffer 
 
   if (!mediaMessage) return null
 
-  const stream = await downloadContentFromMessage(mediaMessage, (mediaMessage.mimetype || 'media').split(';')[0] as 'image' | 'video' | 'audio' | 'document' | 'sticker')
+  const stream = await downloadContentFromMessage(
+    mediaMessage,
+    (mediaMessage.mimetype || 'media').split(';')[0] as
+      | 'image'
+      | 'video'
+      | 'audio'
+      | 'document'
+      | 'sticker',
+  )
   let buffer = Buffer.alloc(0)
   for await (const chunk of stream) {
     buffer = Buffer.concat([buffer, chunk])

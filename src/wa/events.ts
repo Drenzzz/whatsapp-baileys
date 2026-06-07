@@ -21,7 +21,10 @@ export function registerMessageEvents(sock: WASocket): void {
   logger.info('Message event handlers registered')
 }
 
-async function handleIncomingMessage(_sock: WASocket, rawMsg: proto.IWebMessageInfo): Promise<void> {
+async function handleIncomingMessage(
+  _sock: WASocket,
+  rawMsg: proto.IWebMessageInfo,
+): Promise<void> {
   const key = rawMsg.key
   if (!key || !key.remoteJid) return
 
