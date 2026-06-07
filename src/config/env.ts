@@ -5,6 +5,8 @@ dotenvConfig()
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  LOG_FILE: z.string().optional(),
   BOT_NAME: z.string().min(1, 'BOT_NAME is required'),
   BOT_PREFIX: z.string().min(1, 'BOT_PREFIX is required'),
   OWNER_NUMBER: z.string().min(1, 'OWNER_NUMBER is required'),
@@ -45,3 +47,25 @@ if (!parsed.success) {
 
 export const env = parsed.data
 export type Env = z.infer<typeof envSchema>
+
+const sensitiveKeys = [
+  'ADMIN_TOKEN',
+  'GEMINI_API_KEY',
+  'GROQ_API_KEY',
+  'DATABASE_URL',
+  'OWNER_NUMBER',
+  'OWNER_LID',
+] as const
+
+export function printEnvReport(): void {
+  const entries = Object.entries(env) as [string, unknown][]
+  const pad = Math.max(...entries.map(([k]) => k.length)) + 2
+
+  console.log('\n=== Environment Report ===')
+  for (const [key, value] of entries) {
+    const isSensitive = sensitiveKeys.includes(key as (typeof sensitiveKeys)[number])
+    const display = isSensitive ? (value ? '***set***' : '(empty)') : String(value)
+    console.log(`  ${key.padEnd(pad)} ${display}`)
+  }
+  console.log('==========================\n')
+}
