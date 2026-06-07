@@ -2,6 +2,8 @@ import type { CommandContext } from '../commands/types.js'
 
 export type Middleware = (ctx: CommandContext) => Promise<boolean>
 
+export { banCheckMiddleware } from './ban-check.middleware.js'
+
 export async function runMiddleware(
   ctx: CommandContext,
   middlewares: Middleware[],
