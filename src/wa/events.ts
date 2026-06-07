@@ -39,5 +39,10 @@ async function handleIncomingMessage(sock: WASocket, rawMsg: proto.IWebMessageIn
 
   if (!msg.text.trim()) return
 
+  logger.info(
+    { from: msg.sender, group: msg.groupJid, text: msg.text.slice(0, 80) },
+    'Incoming message',
+  )
+
   await dispatch(sock, msg)
 }
