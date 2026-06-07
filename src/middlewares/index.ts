@@ -1,0 +1,14 @@
+import type { CommandContext } from '../commands/types.js'
+
+export type Middleware = (ctx: CommandContext) => Promise<boolean>
+
+export async function runMiddleware(
+  ctx: CommandContext,
+  middlewares: Middleware[],
+): Promise<boolean> {
+  for (const mw of middlewares) {
+    const ok = await mw(ctx)
+    if (!ok) return false
+  }
+  return true
+}

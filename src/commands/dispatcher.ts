@@ -6,6 +6,10 @@ import { getCommand } from './registry.js'
 import type { CommandContext } from './types.js'
 import { logger } from '../utils/logger.js'
 import { env } from '../config/env.js'
+import { runMiddleware } from '../middlewares/index.js'
+import { permissionMiddleware } from '../middlewares/permission.middleware.js'
+import { cooldownMiddleware } from '../middlewares/cooldown.middleware.js'
+import { rateLimitMiddleware } from '../middlewares/ratelimit.middleware.js'
 
 export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<void> {
   const parsed = parseCommand(msg.text)
@@ -15,6 +19,12 @@ export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<
   if (!cmd) return
 
   const ctx = buildContext(sock, msg, parsed, cmd.name)
+
+  const middlewares = [permissionMiddleware(cmd), cooldownMiddleware(cmd), rateLimitMiddleware(cmd)]
+
+  const ok = await runMiddleware(ctx, middlewares)
+  if (!ok) return
+
   await executeCommand(ctx, cmd.execute)
 }
 
