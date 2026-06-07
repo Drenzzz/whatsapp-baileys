@@ -10,6 +10,7 @@ import { runMiddleware } from '../middlewares/index.js'
 import { permissionMiddleware } from '../middlewares/permission.middleware.js'
 import { cooldownMiddleware } from '../middlewares/cooldown.middleware.js'
 import { rateLimitMiddleware } from '../middlewares/ratelimit.middleware.js'
+import { commandErrorBoundary } from './error-boundary.js'
 
 export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<void> {
   const parsed = parseCommand(msg.text)
@@ -25,7 +26,16 @@ export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<
   const ok = await runMiddleware(ctx, middlewares)
   if (!ok) return
 
-  await executeCommand(ctx, cmd.execute)
+  const result = await commandErrorBoundary(ctx, () => cmd.execute(ctx))
+
+  logger.info({
+    command: ctx.commandName,
+    user: ctx.userJid,
+    group: ctx.groupJid,
+    success: result.success,
+    durationMs: result.durationMs,
+    errorCode: result.errorCode,
+  })
 }
 
 function buildContext(
@@ -47,27 +57,5 @@ function buildContext(
     isBotAdmin: false,
     isOwner: msg.sender === env.OWNER_NUMBER + '@s.whatsapp.net',
     reply: (text: string) => reply(sock, msg, text),
-  }
-}
-
-async function executeCommand(
-  ctx: CommandContext,
-  handler: (ctx: CommandContext) => Promise<void>,
-): Promise<void> {
-  const start = Date.now()
-  try {
-    await handler(ctx)
-    const duration = Date.now() - start
-    logger.info(
-      { command: ctx.commandName, user: ctx.userJid, group: ctx.groupJid, duration },
-      'Command executed',
-    )
-  } catch (err) {
-    const duration = Date.now() - start
-    logger.error(
-      { command: ctx.commandName, user: ctx.userJid, group: ctx.groupJid, duration, err },
-      'Command failed',
-    )
-    await ctx.reply('Terjadi kesalahan saat menjalankan command.').catch(() => {})
   }
 }
