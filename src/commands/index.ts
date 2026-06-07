@@ -1,0 +1,12 @@
+import { registerCommand } from './registry.js'
+import { pingCommand, runtimeCommand, helpCommand } from './core/ping.command.js'
+import { menuCommand } from './core/menu.command.js'
+import { statusCommand } from './core/status.command.js'
+
+export function registerAllCommands(): void {
+  registerCommand(pingCommand)
+  registerCommand(runtimeCommand)
+  registerCommand(helpCommand)
+  registerCommand(menuCommand)
+  registerCommand(statusCommand)
+}

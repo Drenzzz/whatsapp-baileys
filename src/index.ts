@@ -1,9 +1,13 @@
 import { env } from './config/env.js'
 import { logger } from './utils/logger.js'
 import { createSocket, registerMessageEvents } from './wa/index.js'
+import { registerAllCommands } from './commands/index.js'
 
 async function main() {
   logger.info({ nodeEnv: env.NODE_ENV, botName: env.BOT_NAME }, 'Bot starting')
+
+  registerAllCommands()
+  logger.info('Commands registered')
 
   const { start, stop } = await createSocket({
     onSocket: (sock) => registerMessageEvents(sock),
