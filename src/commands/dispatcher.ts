@@ -4,7 +4,9 @@ import { reply } from '../wa/send.js'
 import { parseCommand } from './parser.js'
 import { getCommand } from './registry.js'
 import type { CommandContext } from './types.js'
-import { logger } from '../utils/logger.js'
+import { createChildLogger, generateRunId } from '../utils/logger.js'
+
+const logger = createChildLogger('cmd:dispatch')
 import { env } from '../config/env.js'
 import { runMiddleware } from '../middlewares/index.js'
 import { permissionMiddleware } from '../middlewares/permission.middleware.js'
@@ -19,6 +21,9 @@ export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<
   const cmd = getCommand(parsed.command)
   if (!cmd) return
 
+  const runId = generateRunId()
+  const runLogger = logger.child({ runId })
+
   const ctx = buildContext(sock, msg, parsed, cmd.name)
 
   const middlewares = [permissionMiddleware(cmd), cooldownMiddleware(cmd), rateLimitMiddleware(cmd)]
@@ -28,7 +33,7 @@ export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<
 
   const result = await commandErrorBoundary(ctx, () => cmd.execute(ctx))
 
-  logger.info({
+  runLogger.info({
     command: ctx.commandName,
     user: ctx.userJid,
     group: ctx.groupJid,

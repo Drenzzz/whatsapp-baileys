@@ -1,5 +1,7 @@
 import { env, printEnvReport } from './config/env.js'
-import { logger } from './utils/logger.js'
+import { createChildLogger } from './utils/logger.js'
+
+const logger = createChildLogger('app:main')
 import { createSocket, registerMessageEvents } from './wa/index.js'
 import { registerAllCommands } from './commands/index.js'
 

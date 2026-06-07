@@ -1,5 +1,7 @@
 import type { CommandContext } from './types.js'
-import { logger } from '../utils/logger.js'
+import { createChildLogger } from '../utils/logger.js'
+
+const logger = createChildLogger('cmd:error')
 
 export async function commandErrorBoundary(
   ctx: CommandContext,

@@ -1,5 +1,7 @@
 import type { Command, CommandCategory } from './types.js'
-import { logger } from '../utils/logger.js'
+import { createChildLogger } from '../utils/logger.js'
+
+const logger = createChildLogger('cmd:registry')
 
 const commands = new Map<string, Command>()
 

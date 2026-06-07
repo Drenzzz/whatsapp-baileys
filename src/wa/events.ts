@@ -2,7 +2,9 @@ import type { WASocket } from 'baileys'
 import type { proto } from 'baileys'
 import { normalizeMessage } from './normalizer.js'
 import { MemoryCache } from '../cache/memory-cache.js'
-import { logger } from '../utils/logger.js'
+import { createChildLogger } from '../utils/logger.js'
+
+const logger = createChildLogger('wa:events')
 import { dispatch } from '../commands/dispatcher.js'
 
 const DEDUP_TTL_MS = 5 * 60 * 1000

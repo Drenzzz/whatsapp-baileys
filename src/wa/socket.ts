@@ -5,7 +5,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import qrcode from 'qrcode-terminal'
 import { loadAuthState } from './auth.js'
-import { logger } from '../utils/logger.js'
+import { createChildLogger } from '../utils/logger.js'
+
+const logger = createChildLogger('wa:socket')
 
 const MAX_RECONNECT_ATTEMPTS = 5
 const RECONNECT_DELAYS_MS = [5000, 10000, 20000, 40000, 80000]
