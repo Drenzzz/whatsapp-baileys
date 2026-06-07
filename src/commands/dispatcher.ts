@@ -13,6 +13,7 @@ import { permissionMiddleware } from '../middlewares/permission.middleware.js'
 import { cooldownMiddleware } from '../middlewares/cooldown.middleware.js'
 import { rateLimitMiddleware } from '../middlewares/ratelimit.middleware.js'
 import { commandErrorBoundary } from './error-boundary.js'
+import { getCachedGroupMetadata, getAdminJids, isBotAdmin as isBotAdminCheck } from '../cache/group-metadata-cache.js'
 
 export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<void> {
   const parsed = parseCommand(msg.text)
@@ -24,7 +25,7 @@ export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<
   const runId = generateRunId()
   const runLogger = logger.child({ runId })
 
-  const ctx = buildContext(sock, msg, parsed, cmd.name)
+  const ctx = await buildContext(sock, msg, parsed, cmd.name)
 
   const middlewares = [permissionMiddleware(cmd), cooldownMiddleware(cmd), rateLimitMiddleware(cmd)]
 
@@ -43,12 +44,28 @@ export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<
   })
 }
 
-function buildContext(
+async function buildContext(
   sock: WASocket,
   msg: NormalizedMessage,
   parsed: ReturnType<typeof parseCommand> & object,
   commandName: string,
-): CommandContext {
+): Promise<CommandContext> {
+  const isOwner =
+    msg.sender === env.OWNER_NUMBER + '@s.whatsapp.net' ||
+    (env.OWNER_LID !== undefined && msg.sender === env.OWNER_LID)
+
+  let isAdmin = false
+  let isBotAdmin = false
+
+  if (msg.isGroup && msg.groupJid) {
+    const metadata = await getCachedGroupMetadata(sock, msg.groupJid)
+    const adminJids = getAdminJids(metadata)
+    isAdmin = adminJids.includes(msg.sender)
+
+    const botJid = sock.user?.id ?? ''
+    isBotAdmin = isBotAdminCheck(metadata, botJid)
+  }
+
   return {
     sock,
     message: msg,
@@ -58,11 +75,9 @@ function buildContext(
     userJid: msg.sender,
     groupJid: msg.groupJid,
     isGroup: msg.isGroup,
-    isAdmin: false,
-    isBotAdmin: false,
-    isOwner:
-      msg.sender === env.OWNER_NUMBER + '@s.whatsapp.net' ||
-      (env.OWNER_LID !== undefined && msg.sender === env.OWNER_LID),
+    isAdmin,
+    isBotAdmin,
+    isOwner,
     reply: (text: string) => reply(sock, msg, text),
   }
 }

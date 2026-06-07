@@ -1,6 +1,6 @@
 import type { Middleware } from './index.js'
 import type { Command } from '../commands/types.js'
-import { getGroupMetadata } from '../wa/helpers.js'
+import { getCachedGroupMetadata, isBotAdmin } from '../cache/group-metadata-cache.js'
 
 export function permissionMiddleware(cmd: Command): Middleware {
   return async (ctx) => {
@@ -25,10 +25,9 @@ export function permissionMiddleware(cmd: Command): Middleware {
     }
 
     if (cmd.botAdminOnly && ctx.isGroup) {
-      const isBotAdmin = await getGroupMetadata(ctx.sock, ctx.groupJid!)
-        .then((m) => m?.participants?.some((p) => p.admin === 'admin' || p.admin === 'superadmin'))
-        .catch(() => false)
-      if (!isBotAdmin) {
+      const metadata = await getCachedGroupMetadata(ctx.sock, ctx.groupJid!)
+      const botJid = ctx.sock.user?.id ?? ''
+      if (!isBotAdmin(metadata, botJid)) {
         await ctx.reply('Bot harus menjadi admin grup untuk menjalankan command ini.')
         return false
       }
