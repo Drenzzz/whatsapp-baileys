@@ -1,5 +1,6 @@
 import { makeWASocket, fetchLatestBaileysVersion, DisconnectReason } from 'baileys'
 import type { WASocket } from 'baileys'
+import qrcode from 'qrcode-terminal'
 import { loadAuthState } from './auth.js'
 import { logger } from '../utils/logger.js'
 
@@ -22,7 +23,6 @@ export async function createSocket(): Promise<SocketResult> {
   const sock = makeWASocket({
     version,
     auth: state,
-    printQRInTerminal: true,
     generateHighQualityLinkPreview: false,
     syncFullHistory: false,
     markOnlineOnConnect: false,
@@ -49,6 +49,7 @@ export async function createSocket(): Promise<SocketResult> {
 
     if (qr) {
       logger.info('QR code generated, scan with WhatsApp')
+      qrcode.generate(qr, { small: true })
       reconnectAttempts = 0
     }
 
