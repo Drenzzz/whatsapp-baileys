@@ -1,0 +1,32 @@
+{
+  "name": "wa-bot-baileys",
+  "version": "0.1.0",
+  "description": "WhatsApp bot based on Baileys with entertainment, utility, and AI features",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "test": "vitest",
+    "lint": "eslint src",
+    "format": "prettier --write ."
+  },
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "baileys",
+    "ai",
+    "entertainment"
+  ],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@11.5.0",
+  "devDependencies": {
+    "@types/node": "^25.9.2",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
+  }
+}
