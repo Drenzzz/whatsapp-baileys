@@ -1,12 +1,13 @@
 import type { CommandContext } from './types.js'
 import { createChildLogger } from '../utils/logger.js'
+import { BotError, ErrorCode, getSafeErrorMessage } from '../utils/errors.js'
 
 const logger = createChildLogger('cmd:error')
 
 export async function commandErrorBoundary(
   ctx: CommandContext,
   handler: () => Promise<void>,
-): Promise<{ success: boolean; durationMs: number; errorCode?: string }> {
+): Promise<{ success: boolean; durationMs: number; errorCode?: ErrorCode }> {
   const start = Date.now()
 
   try {
@@ -14,7 +15,7 @@ export async function commandErrorBoundary(
     return { success: true, durationMs: Date.now() - start }
   } catch (err) {
     const durationMs = Date.now() - start
-    const errorCode = classifyError(err)
+    const botError = BotError.from(err)
 
     logger.error(
       {
@@ -22,44 +23,14 @@ export async function commandErrorBoundary(
         user: ctx.userJid,
         group: ctx.groupJid,
         durationMs,
-        errorCode,
-        err,
+        errorCode: botError.code,
+        err: botError.cause ?? botError,
       },
       'Command execution failed',
     )
 
-    const safeMessage = getSafeErrorMessage(errorCode)
-    await ctx.reply(safeMessage).catch(() => {})
+    await ctx.reply(getSafeErrorMessage(botError.code)).catch(() => {})
 
-    return { success: false, durationMs, errorCode }
-  }
-}
-
-function classifyError(err: unknown): string {
-  if (err instanceof Error) {
-    const msg = err.message.toLowerCase()
-    if (msg.includes('timeout')) return 'TIMEOUT'
-    if (msg.includes('network') || msg.includes('econnreset')) return 'NETWORK_ERROR'
-    if (msg.includes('permission') || msg.includes('forbidden')) return 'PERMISSION_DENIED'
-    if (msg.includes('rate limit') || msg.includes('429')) return 'RATE_LIMITED'
-    if (msg.includes('quota') || msg.includes('limit exceeded')) return 'QUOTA_EXCEEDED'
-  }
-  return 'INTERNAL_ERROR'
-}
-
-function getSafeErrorMessage(errorCode: string): string {
-  switch (errorCode) {
-    case 'TIMEOUT':
-      return 'Request timeout, coba lagi nanti.'
-    case 'NETWORK_ERROR':
-      return 'Koneksi bermasalah, coba lagi nanti.'
-    case 'PERMISSION_DENIED':
-      return 'Tidak punya akses untuk menjalankan command ini.'
-    case 'RATE_LIMITED':
-      return 'Terlalu banyak request, tunggu sebentar.'
-    case 'QUOTA_EXCEEDED':
-      return 'Quota habis, coba lagi besok.'
-    default:
-      return 'Terjadi kesalahan saat menjalankan command.'
+    return { success: false, durationMs, errorCode: botError.code }
   }
 }
