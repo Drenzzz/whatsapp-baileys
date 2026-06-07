@@ -3,6 +3,7 @@ import type { proto } from 'baileys'
 import { normalizeMessage } from './normalizer.js'
 import { MemoryCache } from '../cache/memory-cache.js'
 import { logger } from '../utils/logger.js'
+import { dispatch } from '../commands/dispatcher.js'
 
 const DEDUP_TTL_MS = 5 * 60 * 1000
 const dedupCache = new MemoryCache<boolean>(DEDUP_TTL_MS)
@@ -21,10 +22,7 @@ export function registerMessageEvents(sock: WASocket): void {
   logger.info('Message event handlers registered')
 }
 
-async function handleIncomingMessage(
-  _sock: WASocket,
-  rawMsg: proto.IWebMessageInfo,
-): Promise<void> {
+async function handleIncomingMessage(sock: WASocket, rawMsg: proto.IWebMessageInfo): Promise<void> {
   const key = rawMsg.key
   if (!key || !key.remoteJid) return
 
@@ -41,8 +39,5 @@ async function handleIncomingMessage(
 
   if (!msg.text.trim()) return
 
-  logger.info(
-    { from: msg.sender, group: msg.groupJid, text: msg.text.slice(0, 80) },
-    'Incoming message',
-  )
+  await dispatch(sock, msg)
 }
