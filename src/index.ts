@@ -1,1 +1,1 @@
-console.log('Bot starting...');
+console.log('Bot starting...')
