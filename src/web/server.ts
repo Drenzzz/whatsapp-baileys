@@ -3,6 +3,7 @@ import { cors } from 'hono/cors'
 import { serve } from '@hono/node-server'
 import { env } from '../config/env.js'
 import { createChildLogger } from '../utils/logger.js'
+import { healthRoutes } from './routes/health.routes.js'
 
 const logger = createChildLogger('web:server')
 
@@ -10,13 +11,7 @@ const app = new Hono().basePath('/api')
 
 app.use('*', cors())
 
-app.get('/health', (c) => {
-  return c.json({
-    status: 'ok',
-    uptime: Math.floor(process.uptime()),
-    timestamp: new Date().toISOString(),
-  })
-})
+app.route('/', healthRoutes)
 
 export async function createWebServer(): Promise<{ stop: () => void }> {
   const port = env.HTTP_PORT
