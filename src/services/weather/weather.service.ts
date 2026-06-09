@@ -1,6 +1,7 @@
 import { fetchWeatherApi } from 'openmeteo'
 import { CONSTANTS } from '../../config/constants.js'
 import { env } from '../../config/env.js'
+import { fetchIPv4 } from '../../utils/fetch-ipv4.js'
 
 export interface GeocodingResult {
   name: string
@@ -23,7 +24,7 @@ export interface ForecastResult {
 export async function geocode(city: string): Promise<GeocodingResult | null> {
   try {
     const url = `${CONSTANTS.WEATHER.GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1&language=en`
-    const res = await fetch(url)
+    const res = await fetchIPv4(url)
     if (!res.ok) return null
 
     const data = await res.json() as {
