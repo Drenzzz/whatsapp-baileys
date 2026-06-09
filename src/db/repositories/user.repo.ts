@@ -67,3 +67,7 @@ export function isUserBanned(jid: string): boolean {
   const user = findUserByJid(jid)
   return user?.isBanned ?? false
 }
+
+export function getTopUsers(limit: number = 10) {
+  return db.select().from(users).orderBy(users.xp).all().slice(-limit).reverse()
+}
