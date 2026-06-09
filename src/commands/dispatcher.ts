@@ -14,6 +14,7 @@ import { cooldownMiddleware } from '../middlewares/cooldown.middleware.js'
 import { rateLimitMiddleware } from '../middlewares/ratelimit.middleware.js'
 import { commandErrorBoundary } from './error-boundary.js'
 import { getCachedGroupMetadata, getAdminJids, isBotAdmin as isBotAdminCheck } from '../cache/group-metadata-cache.js'
+import { upsertUser, updateXp } from '../db/repositories/user.repo.js'
 
 export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<void> {
   const parsed = parseCommand(msg.text)
@@ -33,6 +34,12 @@ export async function dispatch(sock: WASocket, msg: NormalizedMessage): Promise<
   if (!ok) return
 
   const result = await commandErrorBoundary(ctx, () => cmd.execute(ctx))
+
+  if (result.success) {
+    upsertUser(ctx.userJid)
+    const xpGain = Math.floor(Math.random() * 5) + 1
+    updateXp(ctx.userJid, xpGain)
+  }
 
   runLogger.info({
     command: ctx.commandName,
