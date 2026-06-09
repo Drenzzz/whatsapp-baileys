@@ -1,5 +1,8 @@
 import { config as dotenvConfig } from 'dotenv'
+import dns from 'node:dns'
 import { z } from 'zod'
+
+dns.setDefaultResultOrder('ipv4first')
 
 dotenvConfig()
 

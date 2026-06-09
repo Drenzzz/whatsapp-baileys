@@ -1,3 +1,4 @@
+import { fetchWeatherApi } from 'openmeteo'
 import { CONSTANTS } from '../../config/constants.js'
 import { env } from '../../config/env.js'
 
@@ -20,56 +21,50 @@ export interface ForecastResult {
 }
 
 export async function geocode(city: string): Promise<GeocodingResult | null> {
-  const url = `${CONSTANTS.WEATHER.GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1&language=en`
-  const res = await fetch(url)
-  if (!res.ok) return null
+  try {
+    const url = `${CONSTANTS.WEATHER.GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1&language=en`
+    const res = await fetch(url)
+    if (!res.ok) return null
 
-  const data = await res.json() as {
-    results?: Array<{ name: string; country: string; admin1?: string; latitude: number; longitude: number }>
+    const data = await res.json() as {
+      results?: Array<{ name: string; country: string; admin1?: string; latitude: number; longitude: number }>
+    }
+
+    if (!data.results?.length) return null
+    const r = data.results[0]
+    return { name: r.name, country: r.country, admin1: r.admin1, lat: r.latitude, lon: r.longitude }
+  } catch {
+    return null
   }
-
-  if (!data.results?.length) return null
-  const r = data.results[0]
-  return { name: r.name, country: r.country, admin1: r.admin1, lat: r.latitude, lon: r.longitude }
 }
 
 export async function getForecast(lat: number, lon: number): Promise<ForecastResult | null> {
-  const params = [
-    `latitude=${lat}`,
-    `longitude=${lon}`,
-    'current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
-    'daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max',
-    `timezone=${env.BOT_TIMEZONE}`,
-  ]
-  const url = `${CONSTANTS.WEATHER.FORECAST_URL}?${params.join('&')}`
-
-  const res = await fetch(url)
-  if (!res.ok) return null
-
-  const data = await res.json() as {
-    current?: {
-      temperature_2m?: number
-      relative_humidity_2m?: number
-      weather_code?: number
-      wind_speed_10m?: number
+  try {
+    const params = {
+      latitude: lat,
+      longitude: lon,
+      current: ['temperature_2m', 'relative_humidity_2m', 'weather_code', 'wind_speed_10m'],
+      daily: ['temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max'],
+      timezone: env.BOT_TIMEZONE,
     }
-    daily?: {
-      temperature_2m_max?: number[]
-      temperature_2m_min?: number[]
-      precipitation_probability_max?: number[]
+
+    const responses = await fetchWeatherApi(CONSTANTS.WEATHER.FORECAST_URL, params)
+    const response = responses[0]
+
+    const current = response.current()!
+    const daily = response.daily()!
+
+    return {
+      temperature: current.variables(0)!.value(),
+      humidity: current.variables(1)!.value(),
+      weatherCode: current.variables(2)!.value(),
+      windSpeed: current.variables(3)!.value(),
+      dailyMax: daily.variables(0)!.valuesArray()?.[0] ?? 0,
+      dailyMin: daily.variables(1)!.valuesArray()?.[0] ?? 0,
+      precipitationProbability: daily.variables(2)!.valuesArray()?.[0] ?? 0,
     }
-  }
-
-  if (!data.current || !data.daily) return null
-
-  return {
-    temperature: data.current.temperature_2m ?? 0,
-    humidity: data.current.relative_humidity_2m ?? 0,
-    windSpeed: data.current.wind_speed_10m ?? 0,
-    weatherCode: data.current.weather_code ?? 0,
-    dailyMax: data.daily.temperature_2m_max?.[0] ?? 0,
-    dailyMin: data.daily.temperature_2m_min?.[0] ?? 0,
-    precipitationProbability: data.daily.precipitation_probability_max?.[0] ?? 0,
+  } catch {
+    return null
   }
 }
 
