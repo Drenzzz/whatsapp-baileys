@@ -5,6 +5,7 @@ import { createChildLogger } from './utils/logger.js'
 import { createSocket, registerMessageEvents } from './wa/index.js'
 import { registerAllCommands } from './commands/index.js'
 import { runMigrate } from './db/client.js'
+import { createWebServer } from './web/server.js'
 
 const logger = createChildLogger('app:main')
 
@@ -50,6 +51,8 @@ async function main() {
   await start()
   logger.info('Bot initialized, waiting for WhatsApp connection')
 
+  const webServer = await createWebServer()
+
   let shutdownInProgress = false
 
   const shutdown = async (signal: string) => {
@@ -57,6 +60,9 @@ async function main() {
     shutdownInProgress = true
 
     logger.info({ signal }, 'Shutdown signal received')
+
+    logger.info('Stopping HTTP server...')
+    webServer.stop()
 
     logger.info('Stopping Baileys socket...')
     stop()
