@@ -2,6 +2,7 @@ import { registerCommand } from './registry.js'
 import { pingCommand, runtimeCommand, helpCommand } from './core/ping.command.js'
 import { menuCommand } from './core/menu.command.js'
 import { statusCommand } from './core/status.command.js'
+import { weatherCommand } from './utility/weather.command.js'
 
 export function registerAllCommands(): void {
   registerCommand(pingCommand)
@@ -9,4 +10,5 @@ export function registerAllCommands(): void {
   registerCommand(helpCommand)
   registerCommand(menuCommand)
   registerCommand(statusCommand)
+  registerCommand(weatherCommand)
 }
