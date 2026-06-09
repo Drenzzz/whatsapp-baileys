@@ -4,6 +4,8 @@ import { serve } from '@hono/node-server'
 import { env } from '../config/env.js'
 import { createChildLogger } from '../utils/logger.js'
 import { healthRoutes } from './routes/health.routes.js'
+import { metricsRoutes } from './routes/metrics.routes.js'
+
 
 const logger = createChildLogger('web:server')
 
@@ -12,6 +14,7 @@ const app = new Hono().basePath('/api')
 app.use('*', cors())
 
 app.route('/', healthRoutes)
+app.route('/', metricsRoutes)
 
 export async function createWebServer(): Promise<{ stop: () => void }> {
   const port = env.HTTP_PORT
